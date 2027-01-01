@@ -1,0 +1,129 @@
+syntax = "proto3";
+
+package library.v1;
+
+option go_package = "github.com/likhithwassup/hft-library-system/api/proto/gen/library/v1;libraryv1";
+
+enum OperationStatus {
+  OPERATION_STATUS_UNSPECIFIED = 0;
+  OPERATION_STATUS_OK = 1;
+  OPERATION_STATUS_WAITLISTED = 2;
+  OPERATION_STATUS_NOT_FOUND = 3;
+  OPERATION_STATUS_NO_COPIES = 4;
+  OPERATION_STATUS_ALREADY_BORROWED = 5;
+  OPERATION_STATUS_INVALID_ARGUMENT = 6;
+  OPERATION_STATUS_NO_ACTIVE_LOAN = 7;
+  OPERATION_STATUS_RESERVATION_CONFLICT = 8;
+}
+
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+  EVENT_TYPE_BOOK_REGISTERED = 1;
+  EVENT_TYPE_COPIES_ADDED = 2;
+  EVENT_TYPE_RESERVED = 3;
+  EVENT_TYPE_BORROWED = 4;
+  EVENT_TYPE_RETURNED = 5;
+  EVENT_TYPE_RENEWED = 6;
+  EVENT_TYPE_WAITLIST_JOINED = 7;
+  EVENT_TYPE_WAITLIST_PROMOTED = 8;
+}
+
+message RegisterBookRequest {
+  string book_id = 1;
+  string title = 2;
+  string author = 3;
+  int32 total_copies = 4;
+}
+
+message AddCopiesRequest {
+  string book_id = 1;
+  int32 delta = 2;
+}
+
+message LoanOperationRequest {
+  string request_id = 1;
+  string book_id = 2;
+  string user_id = 3;
+  // Higher values are prioritized earlier in the waitlist.
+  int32 priority = 4;
+  int64 timestamp_unix_ns = 5;
+}
+
+message OperationResponse {
+  OperationStatus status = 1;
+  string message = 2;
+  string book_id = 3;
+  string user_id = 4;
+  int32 available_copies = 5;
+  int32 total_copies = 6;
+  int32 waitlist_size = 7;
+  int32 waitlist_position = 8;
+  string loan_id = 9;
+  int64 engine_latency_ns = 10;
+  // Set when a return automatically promotes the next user in the waitlist.
+  string promoted_user_id = 11;
+}
+
+message GetBookSnapshotRequest {
+  string book_id = 1;
+}
+
+message BookSnapshot {
+  bool found = 1;
+  string book_id = 2;
+  string title = 3;
+  string author = 4;
+  int32 total_copies = 5;
+  int32 available_copies = 6;
+  int32 active_loans = 7;
+  int32 active_reservations = 8;
+  int32 waitlist_size = 9;
+}
+
+message GetWaitlistRequest {
+  string book_id = 1;
+}
+
+message WaitlistEntry {
+  string user_id = 1;
+  int32 priority = 2;
+  int64 enqueued_at_unix_ns = 3;
+}
+
+message GetWaitlistResponse {
+  bool found = 1;
+  string book_id = 2;
+  repeated WaitlistEntry entries = 3;
+}
+
+message GetStatsRequest {}
+
+message EngineStats {
+  uint64 total_requests = 1;
+  uint64 total_borrows = 2;
+  uint64 total_returns = 3;
+  uint64 total_reservations = 4;
+  uint64 total_renewals = 5;
+  uint64 total_waitlisted = 6;
+  uint64 total_promotions = 7;
+  uint64 tracked_books = 8;
+  double latency_p50_ns = 9;
+  double latency_p95_ns = 10;
+  double latency_p99_ns = 11;
+  double latency_p999_ns = 12;
+  uint64 uptime_seconds = 13;
+  uint32 worker_threads = 14;
+  uint32 shard_count = 15;
+}
+
+service LibraryEngine {
+  rpc RegisterBook(RegisterBookRequest) returns (OperationResponse);
+  rpc AddCopies(AddCopiesRequest) returns (OperationResponse);
+  rpc ReserveBook(LoanOperationRequest) returns (OperationResponse);
+  rpc BorrowBook(LoanOperationRequest) returns (OperationResponse);
+  rpc ReturnBook(LoanOperationRequest) returns (OperationResponse);
+  rpc RenewLoan(LoanOperationRequest) returns (OperationResponse);
+  rpc GetBookSnapshot(GetBookSnapshotRequest) returns (BookSnapshot);
+  rpc GetWaitlist(GetWaitlistRequest) returns (GetWaitlistResponse);
+  rpc GetStats(GetStatsRequest) returns (EngineStats);
+}

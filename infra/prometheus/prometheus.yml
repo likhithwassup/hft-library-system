@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Populated as the C++20 engine and Go API come online
+  - job_name: "library-engine"
+    static_configs:
+      - targets: ["host.docker.internal:9091"]
+
+  - job_name: "library-api"
+    static_configs:
+      - targets: ["host.docker.internal:8080"]
