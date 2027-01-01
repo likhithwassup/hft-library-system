@@ -1,0 +1,45 @@
+# Build artifacts
+build/
+engine/build/
+engine/bin/
+engine/data/
+*.wal
+*.o
+*.a
+*.so
+*.exe
+*.out
+
+# Go
+api/bin/
+api/tmp/
+*.test
+coverage.out
+
+# Protobuf generated files (regenerated at build time)
+api/proto/gen/
+engine/generated/
+
+# Frontend
+web/node_modules/
+web/dist/
+web/.vite/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
