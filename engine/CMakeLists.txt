@@ -14,6 +14,7 @@ find_package(GTest REQUIRED)
 
 add_library(library_engine_core STATIC
   src/thread_pool.cpp
+  src/sharded_store.cpp
 )
 target_include_directories(library_engine_core
   PUBLIC
