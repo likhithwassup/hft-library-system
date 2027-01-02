@@ -43,6 +43,7 @@ include(GoogleTest)
 
 add_executable(engine_tests
   tests/thread_pool_test.cpp
+  tests/sharded_store_test.cpp
 )
 target_link_libraries(engine_tests
   PRIVATE
