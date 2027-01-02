@@ -12,14 +12,20 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(Threads REQUIRED)
 find_package(GTest REQUIRED)
 
-add_library(library_engine_core INTERFACE)
+add_library(library_engine_core STATIC
+  src/thread_pool.cpp
+)
 target_include_directories(library_engine_core
-  INTERFACE
+  PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 target_compile_options(library_engine_core
-  INTERFACE
+  PRIVATE
     -Wall -Wextra -Wpedantic
+)
+target_link_libraries(library_engine_core
+  PUBLIC
+    Threads::Threads
 )
 
 add_executable(library_engine
@@ -28,7 +34,18 @@ add_executable(library_engine
 target_link_libraries(library_engine
   PRIVATE
     library_engine_core
-    Threads::Threads
 )
 
 enable_testing()
+
+include(GoogleTest)
+
+add_executable(engine_tests
+  tests/thread_pool_test.cpp
+)
+target_link_libraries(engine_tests
+  PRIVATE
+    library_engine_core
+    GTest::gtest_main
+)
+gtest_discover_tests(engine_tests)
